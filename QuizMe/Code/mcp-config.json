@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "quiz-me": {
+      "command": "node",
+      "args": ["dist/server.js"],
+      "env": {
+        "NODE_ENV": "production"
+      }
+    }
+  }
+}

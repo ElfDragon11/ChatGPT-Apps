@@ -1,0 +1,295 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Quiz Me</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        background: #f8f9fa;
+        color: #333;
+        line-height: 1.6;
+      }
+      
+      .quiz-container {
+        max-width: 800px;
+        margin: 0 auto;
+        padding: 20px;
+      }
+      
+      .quiz-header {
+        text-align: center;
+        margin-bottom: 30px;
+      }
+      
+      .quiz-title {
+        font-size: 2rem;
+        font-weight: 600;
+        margin-bottom: 10px;
+        color: #2c3e50;
+      }
+      
+      .quiz-subtitle {
+        color: #666;
+        font-size: 1.1rem;
+      }
+      
+      .progress-bar {
+        width: 100%;
+        height: 8px;
+        background: #e9ecef;
+        border-radius: 4px;
+        margin-bottom: 30px;
+        overflow: hidden;
+      }
+      
+      .progress-fill {
+        height: 100%;
+        background: linear-gradient(90deg, #4CAF50, #45a049);
+        transition: width 0.3s ease;
+      }
+      
+      .question-container {
+        background: white;
+        border-radius: 12px;
+        padding: 30px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        margin-bottom: 20px;
+      }
+      
+      .question-stem {
+        font-size: 1.2rem;
+        margin-bottom: 25px;
+        line-height: 1.8;
+      }
+      
+      .choices-container {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      
+      .choice-item {
+        display: flex;
+        align-items: center;
+        padding: 15px 20px;
+        background: #f8f9fa;
+        border: 2px solid #e9ecef;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        font-size: 1rem;
+      }
+      
+      .choice-item:hover {
+        background: #e9ecef;
+        border-color: #007bff;
+      }
+      
+      .choice-item.selected {
+        background: #007bff;
+        color: white;
+        border-color: #007bff;
+      }
+      
+      .choice-item.correct {
+        background: #28a745;
+        color: white;
+        border-color: #28a745;
+      }
+      
+      .choice-item.incorrect {
+        background: #dc3545;
+        color: white;
+        border-color: #dc3545;
+      }
+      
+      .choice-label {
+        font-weight: 600;
+        margin-right: 15px;
+        min-width: 30px;
+      }
+      
+      .choice-text {
+        flex: 1;
+      }
+      
+      .explanation {
+        background: #f8f9fa;
+        border-left: 4px solid #007bff;
+        padding: 20px;
+        margin-top: 20px;
+        border-radius: 0 8px 8px 0;
+      }
+      
+      .explanation-title {
+        font-weight: 600;
+        margin-bottom: 10px;
+        color: #2c3e50;
+      }
+      
+      .explanation-text {
+        line-height: 1.6;
+      }
+      
+      .quiz-controls {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 30px;
+      }
+      
+      .btn {
+        padding: 12px 24px;
+        border: none;
+        border-radius: 6px;
+        font-size: 1rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        text-decoration: none;
+        display: inline-block;
+        text-align: center;
+      }
+      
+      .btn-primary {
+        background: #007bff;
+        color: white;
+      }
+      
+      .btn-primary:hover {
+        background: #0056b3;
+      }
+      
+      .btn-primary:disabled {
+        background: #6c757d;
+        cursor: not-allowed;
+      }
+      
+      .btn-secondary {
+        background: #6c757d;
+        color: white;
+      }
+      
+      .btn-secondary:hover {
+        background: #545b62;
+      }
+      
+      .results-container {
+        text-align: center;
+        background: white;
+        border-radius: 12px;
+        padding: 40px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+      }
+      
+      .score-display {
+        font-size: 3rem;
+        font-weight: 700;
+        margin-bottom: 20px;
+      }
+      
+      .score-excellent { color: #28a745; }
+      .score-good { color: #17a2b8; }
+      .score-fair { color: #ffc107; }
+      .score-poor { color: #dc3545; }
+      
+      .breakdown {
+        margin-top: 30px;
+        text-align: left;
+      }
+      
+      .breakdown-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 10px 0;
+        border-bottom: 1px solid #e9ecef;
+      }
+      
+      .breakdown-tag {
+        font-weight: 500;
+      }
+      
+      .breakdown-score {
+        color: #666;
+      }
+      
+      .loading {
+        text-align: center;
+        padding: 40px;
+        font-size: 1.2rem;
+        color: #666;
+      }
+      
+      .error {
+        background: #f8d7da;
+        color: #721c24;
+        padding: 20px;
+        border-radius: 8px;
+        margin: 20px 0;
+        border: 1px solid #f5c6cb;
+      }
+      
+      @media (max-width: 768px) {
+        .quiz-container {
+          padding: 15px;
+        }
+        
+        .question-container {
+          padding: 20px;
+        }
+        
+        .quiz-controls {
+          flex-direction: column;
+          gap: 15px;
+        }
+        
+        .btn {
+          width: 100%;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="quiz-root">
+      <div class="loading">Loading Quiz Me...</div>
+    </div>
+    
+    <script>
+      // Global state management
+      window.QuizMe = {
+        state: window.openai?.widgetState || {},
+        
+        async setState(newState) {
+          this.state = { ...this.state, ...newState };
+          if (window.openai?.setWidgetState) {
+            await window.openai.setWidgetState(this.state);
+          }
+        },
+        
+        async callTool(toolName, args) {
+          if (window.openai?.callTool) {
+            return await window.openai.callTool(toolName, args);
+          }
+          throw new Error('Tool calling not available');
+        },
+        
+        async requestFullscreen() {
+          if (window.openai?.requestDisplayMode) {
+            await window.openai.requestDisplayMode({ mode: 'fullscreen' });
+          }
+        }
+      };
+    </script>
+    
+    <script type="module" src="./src/index.jsx"></script>
+  </body>
+</html>
